@@ -1,0 +1,4 @@
+# Use the completed G1 run as the control recipe. Run from the VirConv root.
+_BASE_CONFIG_: /mnt/sdb1/jiangjiazheng/virconv_outputs/v14/g1_real_mini/effective_config.yaml
+DATA_CONFIG:
+    GROUND_LABEL_DIR: 'g1_labels_semclean_train'

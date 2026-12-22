@@ -1,0 +1,4 @@
+# Direct control: completed SemClean G1, with the same labels and optimization.
+_BASE_CONFIG_: /mnt/sdb1/jiangjiazheng/virconv_outputs/v14/g1_semclean_mini/effective_config.yaml
+MODEL:
+    GROUND_POOLING: 'mean_z_stats'

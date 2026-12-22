@@ -1,0 +1,4 @@
+# From-scratch paired control: preserve the completed B1 configuration, detach only the auxiliary feature readout.
+_BASE_CONFIG_: /mnt/sdb1/jiangjiazheng/virconv_outputs/v14/g2_b1_mini/effective_config.yaml
+MODEL:
+    GROUND_DETACH_FEATURES: true

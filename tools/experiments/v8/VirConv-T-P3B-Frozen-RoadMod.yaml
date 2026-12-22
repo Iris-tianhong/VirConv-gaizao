@@ -1,0 +1,41 @@
+_BASE_CONFIG_: tools/cfgs/models/kitti/VirConv-T.yaml
+
+DATA_CONFIG:
+    DATA_PATH: /mnt1/litianhong/kitti
+    DATASET: KittiDatasetRoadModulationP3B
+    ROAD_MODULATION_P3B:
+        GROUND_ROOT: /mnt1/litianhong/kitti/training/ground_patchworkpp
+        GROUND_EXTENSION: .npz
+        GROUND_MARKER: -12345.0
+        BASE_FEATURE_DIM: 8
+        LOCAL_RADIUS: 5.0
+        LOCAL_MIN_POINTS: 6
+        QUALITY_COUNT: 32
+        QUALITY_RMSE_SCALE: 0.15
+        HEIGHT_CLIP: [-3.0, 5.0]
+        MAX_TILT_DEGREES: 20.0
+    POINT_FEATURE_ENCODING:
+        encoding_type: absolute_coordinates_encoding_mm
+        used_feature_list: ['x', 'y', 'z', 'intensity']
+        src_feature_list: ['x', 'y', 'z', 'intensity']
+        num_features: 12
+
+MODEL:
+    ROAD_MODULATION_P3B:
+        BASE_FEATURE_DIM: 8
+        HIDDEN_DIM: 16
+        INPUT_SCALE: [3.0, 0.364, 0.364, 1.0]
+
+OPTIMIZATION:
+    BATCH_SIZE_PER_GPU: 1
+    NUM_EPOCHS: 20
+    OPTIMIZER: adam
+    LR: 0.001
+    WEIGHT_DECAY: 0.0
+    MOMENTUM: 0.9
+    DECAY_STEP_LIST: [15]
+    LR_DECAY: 0.1
+    LR_CLIP: 0.0000001
+    LR_WARMUP: False
+    WARMUP_EPOCH: 1
+    GRAD_NORM_CLIP: 10

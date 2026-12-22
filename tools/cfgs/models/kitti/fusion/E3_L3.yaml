@@ -1,0 +1,8 @@
+_BASE_CONFIG_: tools/cfgs/models/kitti/fusion/voxel_rcnn_base.yaml
+
+MODEL:
+    FUSION:
+        ENABLED: True
+        L1: {ENABLED: False, OPERATOR: residual_mlp}
+        L2: {ENABLED: False, LAYERS: [x_conv4], OPERATOR: residual_mlp}
+        L3: {ENABLED: True, OPERATOR: residual_mlp, EXTRA_INPUTS: []}

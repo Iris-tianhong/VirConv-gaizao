@@ -1,0 +1,11 @@
+_BASE_CONFIG_: tools/cfgs/models/kitti/fusion/voxel_rcnn_base.yaml
+
+DATA_CONFIG:
+    IMAGE_FEATURE_DIR: ''
+
+MODEL:
+    FUSION:
+        ENABLED: False
+        L1: {ENABLED: False, OPERATOR: residual_mlp}
+        L2: {ENABLED: False, LAYERS: [x_conv4], OPERATOR: residual_mlp}
+        L3: {ENABLED: False, OPERATOR: residual_mlp, EXTRA_INPUTS: []}

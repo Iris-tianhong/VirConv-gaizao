@@ -1,0 +1,489 @@
+CLASS_NAMES:
+- Car
+DATA_CONFIG:
+  DATASET: KittiDatasetMM
+  DATA_AUGMENTOR:
+    AUG_CONFIG_LIST:
+    - DATABASE_WITH_FAKELIDAR: false
+      DB_INFO_PATH:
+      - kitti_dbinfos_train_mm.pkl
+      LIMIT_WHOLE_SCENE: false
+      NAME: gt_sampling
+      NUM_POINT_FEATURES: 8
+      PREPARE:
+        filter_by_difficulty:
+        - -1
+        filter_by_min_points:
+        - Car:5
+        - Pedestrian:5
+        - Cyclist:5
+      REMOVE_EXTRA_WIDTH:
+      - 0.0
+      - 0.0
+      - -0.2
+      SAMPLE_GROUPS:
+      - Car:10
+      - Pedestrian:10
+      - Cyclist:10
+      USE_ROAD_PLANE: true
+    - DATABASE_WITH_FAKELIDAR: false
+      DB_INFO_PATH:
+      - kitti_dbinfos_train_mm.pkl
+      HOR_RES: 0.003
+      LIMIT_WHOLE_SCENE: false
+      MAX_SAMPLING_DIS: 20
+      MIN_SAMPLING_DIS: 0
+      NAME: da_sampling
+      NUM_POINT_FEATURES: 8
+      OCCLUSION_NOISE: 0.2
+      OCCLUSION_OFFSET: 2.0
+      PREPARE:
+        filter_by_difficulty:
+        - -1
+        filter_by_min_points:
+        - Car:5
+      REMOVE_EXTRA_WIDTH:
+      - 0.0
+      - 0.0
+      - -0.2
+      SAMPLE_GROUPS:
+      - Car:10
+      SAMPLING_METHOD: LiDAR-aware
+      USE_ROAD_PLANE: true
+      VERT_RES: 0.006
+    - EXTRA_WIDTH:
+      - 0.2
+      - 0.2
+      - 0.0
+      GLOBAL_ROT_RANGE:
+      - 0.0
+      - 0.0
+      LOCAL_ROT_RANGE:
+      - -0.78539816
+      - 0.78539816
+      NAME: random_local_noise
+      TRANSLATION_STD:
+      - 1.0
+      - 1.0
+      - 0.5
+    - NAME: random_world_rotation
+      WORLD_ROT_ANGLE:
+      - -0.78539816
+      - 0.78539816
+    - ALONG_AXIS_LIST:
+      - x
+      NAME: random_world_flip
+    - NAME: random_world_scaling
+      WORLD_SCALE_RANGE:
+      - 0.95
+      - 1.05
+    - NAME: random_local_trans
+      TRANSLATION_STD:
+      - 1.0
+      - 1.0
+      - 0.2
+    - DROP_PROB: 0.25
+      NAME: random_local_pyramid_aug
+      SPARSIFY_MAX_NUM: 50
+      SPARSIFY_PROB: 0.05
+      SWAP_MAX_NUM: 50
+      SWAP_PROB: 0.1
+    DISABLE_AUG_LIST:
+    - placeholder
+  DATA_PATH: /mnt/sdb1/jiangjiazheng/kitti
+  DATA_PROCESSOR:
+  - NAME: mask_points_and_boxes_outside_range
+    REMOVE_OUTSIDE_BOXES: true
+  - NAME: shuffle_points
+    SHUFFLE_ENABLED:
+      test: false
+      train: true
+  - MAX_NUMBER_OF_VOXELS:
+      test: 40000
+      train: 16000
+    MAX_POINTS_PER_VOXEL: 5
+    NAME: transform_points_to_voxels
+    VOXEL_SIZE:
+    - 0.05
+    - 0.05
+    - 0.05
+  DATA_SPLIT:
+    test: val
+    train: train
+  FOV_POINTS_ONLY: true
+  INFO_PATH:
+    train:
+    - kitti_infos_train.pkl
+    test:
+    - kitti_infos_val.pkl
+  INPUT_DISCARD_RATE: 0.8
+  MM_PATH: velodyne_depth
+  POINT_CLOUD_RANGE:
+  - 0
+  - -40
+  - -3
+  - 70.4
+  - 40
+  - 1
+  POINT_FEATURE_ENCODING:
+    encoding_type: absolute_coordinates_encoding_mm
+    num_features: 8
+    src_feature_list:
+    - x
+    - y
+    - z
+    - intensity
+    used_feature_list:
+    - x
+    - y
+    - z
+    - intensity
+  ROAD_GEOMETRY_DIR: /mnt/sdb1/jiangjiazheng/kitti/training/road_geometry_full
+  ROT_NUM: 3
+  USE_VAN: true
+  V12_DENSITY_CACHE_DIR: null
+  V12_DENSITY_RADIUS: 0.6
+  V12_VIRTUAL_SAMPLING: original
+  VIRTUAL_SEMANTIC_DIR: /mnt/sdb1/jiangjiazheng/kitti/training/virtual_semantic_full
+  X_TRANS:
+    AUG_CONFIG_LIST:
+    - NAME: world_rotation
+      WORLD_ROT_ANGLE:
+      - 0.3
+      - 0.3
+      - 0
+    - ALONG_AXIS_LIST:
+      - 0
+      - 1.0
+      - 1.0
+      NAME: world_flip
+    - NAME: world_scaling
+      WORLD_SCALE_RANGE:
+      - 0.98
+      - 1.02
+      - 1.0
+MODEL:
+  BACKBONE_2D:
+    LAYER_NUMS:
+    - 4
+    - 4
+    LAYER_STRIDES:
+    - 1
+    - 2
+    NAME: BaseBEVBackbone
+    NUM_FILTERS:
+    - 64
+    - 128
+    NUM_UPSAMPLE_FILTERS:
+    - 128
+    - 128
+    UPSAMPLE_STRIDES:
+    - 1
+    - 2
+  BACKBONE_3D:
+    LAYER_DISCARD_RATE: 0.15
+    MM: true
+    NAME: VirConv8x
+    NUM_FILTERS:
+    - 16
+    - 32
+    - 64
+    - 64
+    OUT_FEATURES: 64
+    RETURN_NUM_FEATURES_AS_DICT: true
+  DENSE_HEAD:
+    ANCHOR_GENERATOR_CONFIG:
+    - align_center: false
+      anchor_bottom_heights:
+      - -1.78
+      anchor_rotations:
+      - 0
+      - 1.57
+      anchor_sizes:
+      - - 3.9
+        - 1.6
+        - 1.56
+      class_name: Car
+      feature_map_stride: 8
+      matched_threshold: 0.6
+      unmatched_threshold: 0.45
+    CLASS_AGNOSTIC: false
+    DIR_LIMIT_OFFSET: 0.0
+    DIR_OFFSET: 0.78539
+    LOSS_CONFIG:
+      LOSS_WEIGHTS:
+        cls_weight: 1.0
+        code_weights:
+        - 1.0
+        - 1.0
+        - 1.0
+        - 1.0
+        - 1.0
+        - 1.0
+        - 1.0
+        dir_weight: 0.2
+        loc_weight: 2.0
+    NAME: AnchorHeadSingle
+    NUM_DIR_BINS: 2
+    TARGET_ASSIGNER_CONFIG:
+      BOX_CODER: ResidualCoder
+      MATCH_HEIGHT: false
+      NAME: AxisAlignedTargetAssigner
+      NORM_BY_NUM_EXAMPLES: false
+      POS_FRACTION: -1.0
+      SAMPLE_SIZE: 512
+    USE_DIRECTION_CLASSIFIER: true
+  MAP_TO_BEV:
+    NAME: HeightCompression
+    NUM_BEV_FEATURES: 256
+  NAME: VoxelRCNN
+  POST_PROCESSING:
+    EVAL_METRIC: kitti
+    IoU: 0.9
+    NMS_CONFIG:
+      MULTI_CLASSES_NMS: false
+      NMS_POST_MAXSIZE: 500
+      NMS_PRE_MAXSIZE: 4096
+      NMS_THRESH: 0.1
+      NMS_TYPE: nms_gpu
+    OUTPUT_RAW_SCORE: false
+    RECALL_THRESH_LIST:
+    - 0.3
+    - 0.5
+    - 0.7
+    RL: true
+    SCORE_THRESH: 0.4
+  ROI_HEAD:
+    CLASS_AGNOSTIC: true
+    CLS_FC:
+    - 256
+    - 256
+    DP_RATIO: 0.01
+    LOSS_CONFIG:
+      CLS_LOSS: BinaryCrossEntropy
+      CORNER_LOSS_REGULARIZATION: true
+      GRID_3D_IOU_LOSS: false
+      LOSS_WEIGHTS:
+        code_weights:
+        - 1.0
+        - 1.0
+        - 1.0
+        - 1.0
+        - 1.0
+        - 1.0
+        - 1.0
+        rcnn_cls_weight: 1.0
+        rcnn_corner_weight: 1.0
+        rcnn_iou3d_weight: 1.0
+        rcnn_reg_weight: 1.0
+      REG_LOSS: smooth-l1
+    NAME: TEDMHead
+    NMS_CONFIG:
+      TEST:
+        MULTI_CLASSES_NMS: false
+        NMS_POST_MAXSIZE: 50
+        NMS_PRE_MAXSIZE: 2000
+        NMS_THRESH: 0.75
+        NMS_TYPE: nms_gpu
+        SCORE_THRESH: 0.0
+        USE_FAST_NMS: true
+      TRAIN:
+        MULTI_CLASSES_NMS: false
+        NMS_POST_MAXSIZE: 512
+        NMS_PRE_MAXSIZE: 4000
+        NMS_THRESH: 0.8
+        NMS_TYPE: nms_gpu
+    PART:
+      FEATMAP_STRIDE: 0.4
+      GRID_OFFSETS:
+      - 0.0
+      - 40.0
+      IN_CHANNEL: 256
+      SIZE: 7
+    REG_FC:
+    - 256
+    - 256
+    ROAD_GEOMETRY:
+      HEIGHT_LIMIT: 1.5
+      MARGIN: 4.0
+    ROI_GRID_POOL:
+      FEATURES_SOURCE:
+      - x_conv3
+      - x_conv4
+      GRID_SIZE: 6
+      POOL_LAYERS:
+        x_conv3:
+          MLPS:
+          - - 32
+            - 32
+          - - 32
+            - 32
+          NSAMPLE:
+          - 16
+          - 16
+          POOL_METHOD: max_pool
+          POOL_RADIUS:
+          - 0.4
+          - 0.8
+          QUERY_RANGES:
+          - - 2
+            - 2
+            - 2
+          - - 4
+            - 4
+            - 4
+        x_conv4:
+          MLPS:
+          - - 32
+            - 32
+          - - 32
+            - 32
+          NSAMPLE:
+          - 16
+          - 16
+          POOL_METHOD: max_pool
+          POOL_RADIUS:
+          - 0.8
+          - 1.6
+          QUERY_RANGES:
+          - - 2
+            - 2
+            - 2
+          - - 4
+            - 4
+            - 4
+      PRE_MLP: true
+    ROI_GRID_POOL_MM:
+      FEATURES_SOURCE:
+      - x_conv3
+      - x_conv4
+      GRID_SIZE: 4
+      POOL_LAYERS:
+        x_conv3:
+          MLPS:
+          - - 32
+            - 32
+          - - 32
+            - 32
+          NSAMPLE:
+          - 16
+          - 16
+          POOL_METHOD: max_pool
+          POOL_RADIUS:
+          - 0.4
+          - 0.8
+          QUERY_RANGES:
+          - - 2
+            - 2
+            - 2
+          - - 4
+            - 4
+            - 4
+        x_conv4:
+          MLPS:
+          - - 32
+            - 32
+          - - 32
+            - 32
+          NSAMPLE:
+          - 16
+          - 16
+          POOL_METHOD: max_pool
+          POOL_RADIUS:
+          - 0.8
+          - 1.6
+          QUERY_RANGES:
+          - - 2
+            - 2
+            - 2
+          - - 4
+            - 4
+            - 4
+      PRE_MLP: true
+    ROT_NUM: 3
+    SHARED_FC:
+    - 256
+    - 256
+    TARGET_CONFIG:
+      BOX_CODER: ResidualCoder
+      STAGE0:
+        CLS_BG_THRESH:
+        - 0.25
+        CLS_BG_THRESH_LO: 0.1
+        CLS_FG_THRESH:
+        - 0.75
+        CLS_SCORE_TYPE: roi_iou_x
+        ENABLE_HARD_SAMPLING: false
+        FG_RATIO: 0.5
+        HARD_BG_RATIO: 0.8
+        HARD_SAMPLING_RATIO:
+        - 0.5
+        HARD_SAMPLING_THRESH:
+        - 0.5
+        REG_FG_THRESH:
+        - 0.5
+        ROI_PER_IMAGE: 160
+        SAMPLE_ROI_BY_EACH_CLASS: true
+      STAGE1:
+        CLS_BG_THRESH:
+        - 0.25
+        CLS_BG_THRESH_LO: 0.1
+        CLS_FG_THRESH:
+        - 0.75
+        CLS_SCORE_TYPE: roi_iou_x
+        ENABLE_HARD_SAMPLING: true
+        FG_RATIO: 0.5
+        HARD_BG_RATIO: 0.8
+        HARD_SAMPLING_RATIO:
+        - 0.5
+        HARD_SAMPLING_THRESH:
+        - 0.5
+        REG_FG_THRESH:
+        - 0.55
+        ROI_PER_IMAGE: 160
+        SAMPLE_ROI_BY_EACH_CLASS: true
+      STAGE2:
+        CLS_BG_THRESH:
+        - 0.25
+        CLS_BG_THRESH_LO: 0.1
+        CLS_FG_THRESH:
+        - 0.75
+        CLS_SCORE_TYPE: roi_iou_x
+        ENABLE_HARD_SAMPLING: true
+        FG_RATIO: 0.5
+        HARD_BG_RATIO: 0.8
+        HARD_SAMPLING_RATIO:
+        - 0.5
+        HARD_SAMPLING_THRESH:
+        - 0.5
+        REG_FG_THRESH:
+        - 0.6
+        ROI_PER_IMAGE: 160
+        SAMPLE_ROI_BY_EACH_CLASS: true
+    VIRTUAL_SEMANTIC: true
+  VFE:
+    MODEL: max
+    NAME: MeanVFE
+OPTIMIZATION:
+  BATCH_SIZE_PER_GPU: 4
+  DECAY_STEP_LIST:
+  - 35
+  - 45
+  DIV_FACTOR: 10
+  GRAD_NORM_CLIP: 10
+  LR: 0.01
+  LR_CLIP: 1.0e-07
+  LR_DECAY: 0.1
+  LR_WARMUP: false
+  MINI_LR_SCHEDULE:
+    DESCRIPTION: Native VirConv OneCycle, parameters from OPTIMIZATION
+    NAME: original
+  MOMENTUM: 0.9
+  MOMS:
+  - 0.95
+  - 0.85
+  NUM_EPOCHS: 60
+  OPTIMIZER: adam_onecycle
+  PCT_START: 0.4
+  WARMUP_EPOCH: 1
+  WEIGHT_DECAY: 0.01

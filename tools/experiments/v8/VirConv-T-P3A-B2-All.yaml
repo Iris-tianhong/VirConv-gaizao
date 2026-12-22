@@ -1,0 +1,25 @@
+_BASE_CONFIG_: tools/cfgs/models/kitti/VirConv-T.yaml
+
+DATA_CONFIG:
+    DATA_PATH: /mnt1/litianhong/kitti
+    DATASET: KittiDatasetRoadRelativeP3A
+    ROAD_RELATIVE_P3A:
+        MODE: ALL
+        RNG_SEED: 20260927
+        RANSAC_ITERATIONS: 64
+        INLIER_THRESHOLD: 0.15
+        MAX_FIT_POINTS: 4000
+        FORWARD_RANGE: [0.0, 70.4]
+        LATERAL_LIMIT: 40.0
+        Z_RANGE: [-3.2, -0.6]
+        LOCAL_RADIUS: 5.0
+        LOCAL_MIN_POINTS: 6
+        QUALITY_COUNT: 32
+        QUALITY_RMSE_SCALE: 0.15
+        HEIGHT_CLIP: [-3.0, 5.0]
+        MAX_TILT_DEGREES: 20.0
+    POINT_FEATURE_ENCODING:
+        encoding_type: absolute_coordinates_encoding_mm
+        used_feature_list: ['x', 'y', 'z', 'intensity']
+        src_feature_list: ['x', 'y', 'z', 'intensity']
+        num_features: 13

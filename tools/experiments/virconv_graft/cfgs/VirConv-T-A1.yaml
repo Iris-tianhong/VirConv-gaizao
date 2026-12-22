@@ -1,0 +1,16 @@
+_BASE_CONFIG_: tools/cfgs/models/kitti/VirConv-T.yaml
+
+OPTIMIZATION:
+    BATCH_SIZE_PER_GPU: 2
+
+MODEL:
+    ROI_HEAD:
+        ROI_GRAFT:
+            ENABLED: True
+            VARIANT: 'A1'
+            IN_DIM: 128
+            HIDDEN_DIM: 64
+            NUM_HEADS: 4
+            CHUNK_SIZE: 32
+            STRICT_MM_SOURCE: True
+            INIT_SEED: 666
